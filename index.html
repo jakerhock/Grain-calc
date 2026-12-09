@@ -1,0 +1,267 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Scale Ticket Bushels</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  /* Layout: single column ticket — crop row, three weigh fields, one large bushel readout. */
+  :root {
+    --bg: #f3f1ec;
+    --panel: #ffffff;
+    --ink: #1c1b17;
+    --muted: #6c6a60;
+    --line: #d9d5ca;
+    --accent: #8a5a1f;
+    --accent-soft: #f0e4d2;
+    --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #171613;
+      --panel: #201f1b;
+      --ink: #f0ede5;
+      --muted: #9a968a;
+      --line: #35332c;
+      --accent: #d9a260;
+      --accent-soft: #352a1b;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #171613;
+    --panel: #201f1b;
+    --ink: #f0ede5;
+    --muted: #9a968a;
+    --line: #35332c;
+    --accent: #d9a260;
+    --accent-soft: #352a1b;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--display);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 28px 48px;
+  }
+  .wrap { max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+
+  h1 { font-size: 1.45rem; font-weight: 700; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+  .sub { margin: 4px 0 0; color: var(--muted); font-size: 0.82rem; }
+
+  .crops { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .crop {
+    font: 600 0.9rem/1 var(--display);
+    color: var(--ink);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 11px 6px 9px;
+    cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+  .crop span { font: 500 0.65rem/1 var(--mono); color: var(--muted); }
+  .crop[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  .crop[aria-pressed="true"] span { color: var(--accent); }
+  .crop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  label { font-size: 0.7rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  input {
+    font: 600 1.15rem/1 var(--mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 11px 12px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+  .unit { display: flex; align-items: center; gap: 8px; }
+  .unit em { font: 500 0.75rem/1 var(--mono); color: var(--muted); font-style: normal; white-space: nowrap; }
+
+  .out { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 16px; display: flex; flex-direction: column; gap: 3px; }
+  .out .n { font: 600 2.6rem/1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .out .n.bad { font-size: 1.2rem; color: var(--muted); }
+  .out .cap { font-size: 0.72rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+
+  .rows { display: flex; flex-direction: column; gap: 0; }
+  .row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 0.85rem; }
+  .row:last-child { border-bottom: 0; }
+  .row b { font: 500 0.9rem/1.2 var(--mono); font-variant-numeric: tabular-nums; font-weight: 500; }
+  .row span { color: var(--muted); }
+  .note { font-size: 0.76rem; color: var(--muted); line-height: 1.5; }
+  .note b { color: var(--accent); font-weight: 600; }
+
+  h2 { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0; }
+  .eq { font: 500 0.8rem/1.6 var(--mono); background: var(--accent-soft); color: var(--ink); border-radius: 7px; padding: 10px 12px; overflow-x: auto; white-space: nowrap; }
+  ol.steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 11px; }
+  ol.steps li { font-size: 0.82rem; line-height: 1.45; }
+  ol.steps li em { font-style: normal; color: var(--muted); display: block; }
+  ol.steps li b { display: block; font: 500 0.85rem/1.5 var(--mono); font-variant-numeric: tabular-nums; font-weight: 500; overflow-x: auto; white-space: nowrap; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Scale Ticket Bushels</h1>
+    <p class="sub">Full weight minus empty weight, shrunk to standard moisture.</p>
+  </header>
+
+  <div class="crops" role="group" aria-label="Crop">
+    <button class="crop" type="button" id="crop-corn" data-crop="corn" aria-pressed="true">Corn<span>56 lb · 15.0%</span></button>
+    <button class="crop" type="button" id="crop-beans" data-crop="beans" aria-pressed="false">Beans<span>60 lb · 13.0%</span></button>
+    <button class="crop" type="button" id="crop-wheat" data-crop="wheat" aria-pressed="false">Wheat<span>60 lb · 13.5%</span></button>
+  </div>
+
+  <div class="card">
+    <div class="field">
+      <label for="gross">Full weight</label>
+      <div class="unit"><input id="gross" type="number" inputmode="decimal" step="any" value="80100"><em>lb</em></div>
+    </div>
+    <div class="field">
+      <label for="tare">Empty weight</label>
+      <div class="unit"><input id="tare" type="number" inputmode="decimal" step="any" value="29240"><em>lb</em></div>
+    </div>
+    <div class="field">
+      <label for="moist">Moisture</label>
+      <div class="unit"><input id="moist" type="number" inputmode="decimal" step="any" value="16.8"><em>%</em></div>
+    </div>
+  </div>
+
+  <div class="out">
+    <div class="n" id="bu">0.00</div>
+    <div class="cap" id="bucap">Bushels</div>
+  </div>
+
+  <div class="card">
+    <div class="rows">
+      <div class="row"><span>Net weight</span><b id="net">—</b></div>
+      <div class="row"><span>Bushels at scale</span><b id="wet">—</b></div>
+      <div class="row"><span>Shrink</span><b id="shrink">—</b></div>
+    </div>
+    <p class="note" id="note">Example numbers — type over them.</p>
+  </div>
+
+  <div class="card">
+    <h2>Formula</h2>
+    <div class="eq">bu = (full − empty) ÷ lb per bu</div>
+    <div class="eq" id="eq2">then × (100 − moisture) ÷ (100 − standard), only if over standard</div>
+    <h2>Steps</h2>
+    <ol class="steps" id="steps"></ol>
+  </div>
+</div>
+
+<script>
+  var CROPS = {
+    corn:  { name: "Corn",  lb: 56, std: 15.0 },
+    beans: { name: "Beans", lb: 60, std: 13.0 },
+    wheat: { name: "Wheat", lb: 60, std: 13.5 }
+  };
+  var crop = "corn";
+  var touched = false;
+
+  function n2(x) { return x.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function n0(x) { return x.toLocaleString("en-US", { maximumFractionDigits: 2 }); }
+  function step(label, work) { return "<li><em>" + label + "</em><b>" + work + "</b></li>"; }
+  function setSteps(html) { document.getElementById("steps").innerHTML = html; }
+
+  function calc(gross, tare, moisture, c) {
+    var net = gross - tare;
+    if (!(net > 0)) return null;
+    var wet = net / c.lb;
+    var bu = wet, shrink = 0;
+    if (moisture > c.std) {
+      bu = wet * (100 - moisture) / (100 - c.std);
+      shrink = wet - bu;
+    }
+    return { net: net, wet: wet, bu: bu, shrink: shrink, dry: moisture <= c.std };
+  }
+
+  function run() {
+    var c = CROPS[crop];
+    var g = parseFloat(document.getElementById("gross").value);
+    var t = parseFloat(document.getElementById("tare").value);
+    var m = parseFloat(document.getElementById("moist").value);
+    var buEl = document.getElementById("bu");
+    var note = document.getElementById("note");
+
+    if (isNaN(g) || isNaN(t)) {
+      buEl.textContent = "Enter both weights";
+      buEl.className = "n bad";
+      document.getElementById("net").textContent = "—";
+      document.getElementById("wet").textContent = "—";
+      document.getElementById("shrink").textContent = "—";
+      note.textContent = touched ? "" : "Example numbers — type over them.";
+      setSteps(step("Waiting on weights", "— lb in, — lb out"));
+      return;
+    }
+
+    var r = calc(g, t, isNaN(m) ? c.std : m, c);
+    if (!r) {
+      buEl.textContent = "Empty weight is heavier";
+      buEl.className = "n bad";
+      document.getElementById("net").textContent = "—";
+      document.getElementById("wet").textContent = "—";
+      document.getElementById("shrink").textContent = "—";
+      note.textContent = "Full weight has to be the loaded weight.";
+      setSteps(step("1. Net weight = full − empty", n0(g) + " − " + n0(t) + " = " + n0(g - t) + " lb"));
+      return;
+    }
+
+    buEl.className = "n";
+    buEl.textContent = n2(r.bu);
+    document.getElementById("bucap").textContent = c.name + " bushels at " + c.std.toFixed(1) + "%";
+    document.getElementById("net").textContent = n2(r.net) + " lb";
+    document.getElementById("wet").textContent = n2(r.wet) + " bu";
+    document.getElementById("shrink").textContent = r.dry ? "none" : "−" + n2(r.shrink) + " bu";
+
+    var mm = isNaN(m) ? c.std : m;
+    var s = step("1. Net weight = full − empty",
+                 n0(g) + " − " + n0(t) + " = " + n0(r.net) + " lb");
+    s += step("2. Bushels at scale = net ÷ " + c.lb + " lb per bu",
+              n0(r.net) + " ÷ " + c.lb + " = " + n2(r.wet) + " bu");
+    if (r.dry) {
+      s += step("3. Moisture " + mm.toFixed(1) + "% is at or under " + c.std.toFixed(1) + "% — no adjustment",
+                n2(r.wet) + " bu stands");
+    } else {
+      s += step("3. Shrink to " + c.std.toFixed(1) + "% = bu × (100 − " + mm.toFixed(1) + ") ÷ (100 − " + c.std.toFixed(1) + ")",
+                n2(r.wet) + " × " + (100 - mm).toFixed(1) + " ÷ " + (100 - c.std).toFixed(1) + " = " + n2(r.bu) + " bu");
+      s += step("4. Shrink given up", n2(r.wet) + " − " + n2(r.bu) + " = " + n2(r.shrink) + " bu");
+    }
+    setSteps(s);
+
+    document.getElementById("eq2").textContent = r.dry
+      ? "under standard — no second step"
+      : "then × (100 − " + mm.toFixed(1) + ") ÷ (100 − " + c.std.toFixed(1) + ")";
+
+    if (isNaN(m)) {
+      note.textContent = "No moisture entered — figured at " + c.std.toFixed(1) + "%.";
+    } else if (r.dry) {
+      note.innerHTML = "Under " + c.std.toFixed(1) + "% — <b>no bushels added</b>. You get what came across the scale.";
+    } else {
+      note.textContent = "Dried from " + m.toFixed(1) + "% to " + c.std.toFixed(1) + "%. Water only — no elevator handling shrink.";
+    }
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll(".crop"), function (b) {
+    b.addEventListener("click", function () {
+      crop = b.dataset.crop;
+      Array.prototype.forEach.call(document.querySelectorAll(".crop"), function (x) {
+        x.setAttribute("aria-pressed", String(x === b));
+      });
+      run();
+    });
+  });
+
+  ["gross", "tare", "moist"].forEach(function (id) {
+    var el = document.getElementById(id);
+    el.addEventListener("input", function () { touched = true; run(); });
+    el.addEventListener("focus", function () { if (!touched) el.select(); });
+  });
+
+  run();
+</script>
