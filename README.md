@@ -2,7 +2,7 @@
 
 Scale ticket to bushels. Enter the loaded truck weight, the empty weight and the moisture; get bushels at standard moisture.
 
-**Live:** https://jakerhock.github.io/grain-calc/
+**Live:** https://jakerhock.github.io/Grain-calc/
 
 ## What it does
 
