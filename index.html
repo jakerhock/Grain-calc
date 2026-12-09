@@ -1,4 +1,26 @@
-<meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Truck scale ticket to bushels for corn, beans and wheat, with moisture shrink to standard.">
+<meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171613" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Grain Calc">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  /* Baseline the artifact host used to supply. */
+  :root {
+    color-scheme: light;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  body { margin: 0; font: 14px system-ui, -apple-system, "Segoe UI", sans-serif; }
+  img { max-width: 100%; }
+  [hidden] { display: none !important; }
+</style>
 <title>Scale Ticket Bushels</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
@@ -104,7 +126,8 @@
   ol.steps li em { font-style: normal; color: var(--muted); display: block; }
   ol.steps li b { display: block; font: 500 0.85rem/1.5 var(--mono); font-variant-numeric: tabular-nums; font-weight: 500; overflow-x: auto; white-space: nowrap; }
 </style>
-
+</head>
+<body>
 <div class="wrap">
   <header>
     <h1>Scale Ticket Bushels</h1>
@@ -208,7 +231,7 @@
       document.getElementById("wet").textContent = "—";
       document.getElementById("shrink").textContent = "—";
       note.textContent = "Full weight has to be the loaded weight.";
-      setSteps(step("1. Net weight = full − empty", n0(g) + " − " + n0(t) + " = " + n0(g - t) + " lb"));
+      setSteps(step("Net weight = full − empty", n0(g) + " − " + n0(t) + " = " + n0(g - t) + " lb"));
       return;
     }
 
@@ -220,17 +243,17 @@
     document.getElementById("shrink").textContent = r.dry ? "none" : "−" + n2(r.shrink) + " bu";
 
     var mm = isNaN(m) ? c.std : m;
-    var s = step("1. Net weight = full − empty",
+    var s = step("Net weight = full − empty",
                  n0(g) + " − " + n0(t) + " = " + n0(r.net) + " lb");
-    s += step("2. Bushels at scale = net ÷ " + c.lb + " lb per bu",
+    s += step("Bushels at scale = net ÷ " + c.lb + " lb per bu",
               n0(r.net) + " ÷ " + c.lb + " = " + n2(r.wet) + " bu");
     if (r.dry) {
-      s += step("3. Moisture " + mm.toFixed(1) + "% is at or under " + c.std.toFixed(1) + "% — no adjustment",
+      s += step("Moisture " + mm.toFixed(1) + "% is at or under " + c.std.toFixed(1) + "% — no adjustment",
                 n2(r.wet) + " bu stands");
     } else {
-      s += step("3. Shrink to " + c.std.toFixed(1) + "% = bu × (100 − " + mm.toFixed(1) + ") ÷ (100 − " + c.std.toFixed(1) + ")",
+      s += step("Shrink to " + c.std.toFixed(1) + "% = bu × (100 − " + mm.toFixed(1) + ") ÷ (100 − " + c.std.toFixed(1) + ")",
                 n2(r.wet) + " × " + (100 - mm).toFixed(1) + " ÷ " + (100 - c.std).toFixed(1) + " = " + n2(r.bu) + " bu");
-      s += step("4. Shrink given up", n2(r.wet) + " − " + n2(r.bu) + " = " + n2(r.shrink) + " bu");
+      s += step("Shrink given up", n2(r.wet) + " − " + n2(r.bu) + " = " + n2(r.shrink) + " bu");
     }
     setSteps(s);
 
@@ -265,3 +288,6 @@
 
   run();
 </script>
+
+</body>
+</html>
